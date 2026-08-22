@@ -210,8 +210,10 @@ export const api = {
     return data.map((t: any) => ({
       id: t.id,
       name: t.name,
-      category: "Regression",
-      status: "Pass", 
+      category: t.expected_result?.category || "Regression",
+      scenario: t.expected_result?.scenario || "",
+      expectedBehaviour: t.expected_result?.expected_behavior || "",
+      status: "Queued",
       lastRun: t.created_at
     }));
   },
