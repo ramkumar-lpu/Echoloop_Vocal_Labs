@@ -1,5 +1,9 @@
 #!/bin/bash
 
+echo "Running database migrations..."
+alembic upgrade head
+
+
 echo "Starting EchoLoop Background Worker..."
 python -m app.workers.worker &
 WORKER_PID=$!
