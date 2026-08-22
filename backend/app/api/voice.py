@@ -67,8 +67,11 @@ async def voice_test(
         test_case = TestCase(
             id=test_case_id,
             name=f"Voice Sandbox: {transcript[:20]}...",
-            description="Tester recorded audio from the Voice Sandbox UI.",
-            expected_result={"goal": "Respond appropriately to the user"}
+            expected_result={
+                "category": "Voice",
+                "scenario": "Tester recorded audio from the Voice Sandbox UI.",
+                "expected_behavior": "Respond appropriately to the user"
+            }
         )
         db.add(test_case)
         db.commit()
