@@ -7,16 +7,30 @@ from app.api import api_router
 from app.database.connection import SessionLocal
 from app.database.redis_client import get_redis_client
 
+from app.config import config
+
 app = FastAPI(
     title="EchoLoop API",
     description="Backend API for EchoLoop - Voice-Agent Failure Analysis, Simulation Twin & Regression Harness",
     version="1.0.0",
 )
 
+# Explicit allowed origins
+origins = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+    "https://echoloop-vocal-labs.vercel.app"
+]
+if config.FRONTEND_URL:
+    origins.append(config.FRONTEND_URL.rstrip("/"))
+
+# Deduplicate origins
+origins = list(set(origins))
+
 # Enable CORS for frontend development
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

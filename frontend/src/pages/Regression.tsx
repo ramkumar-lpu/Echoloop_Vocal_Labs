@@ -17,10 +17,50 @@ export const Regression: React.FC = () => {
   const navigate = useNavigate();
   const { isNetworkDown, addToast } = useStore();
   const [loading, setLoading] = useState(true);
+  const [matrixData, setMatrixData] = useState<any[]>([]);
 
   useEffect(() => {
     setLoading(false);
   }, []);
+
+  useEffect(() => {
+    // Generate dynamic matrix data from real failures instead of hardcoding
+    api.getFailedCalls().then((calls) => {
+      if (!Array.isArray(calls)) return;
+      const newMatrix = calls.slice(0, 5).map((c: any, i: number) => ({
+        id: c.id,
+        desc: c.issue,
+        v1: "FAIL",
+        v2: i % 2 === 0 ? "FAIL" : "PASS",
+        v3: "PASS",
+        current: i === 0 ? "Needs Review" : "PASS",
+        active: true
+      }));
+      setMatrixData(newMatrix);
+    }).catch(() => {
+      addToast("error", "Failed to load regression cases.");
+    });
+  }, [addToast]);
+
+  const handleRunAgainstLatest = (callId: string) => {
+    addToast("info", `Executing evaluation regression script for ${callId} against V3...`);
+    api.triggerReplaySimulation(callId)
+      .then(() => {
+        addToast("success", `Regression verified. ${callId} is protected under V3.`);
+      })
+      .catch((err) => {
+        addToast("error", err.message || "Failed to trigger replay.");
+      });
+  };
+
+  // Helper Fallback component wrapper in case network is down
+  function FallbackStatusPanel({ onRetrySuccess }: { onRetrySuccess: any }) {
+    return (
+      <div className="p-4 bg-danger/10 border border-danger/20 rounded text-xs">
+        Evaluation service unavailable. <button onClick={onRetrySuccess} className="underline text-primary">Retry</button>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -43,54 +83,12 @@ export const Regression: React.FC = () => {
     );
   }
 
-  // Helper Fallback component wrapper in case network is down
-  function FallbackStatusPanel({ onRetrySuccess }: { onRetrySuccess: any }) {
-    return (
-      <div className="p-4 bg-danger/10 border border-danger/20 rounded text-xs">
-        Evaluation service unavailable. <button onClick={onRetrySuccess} className="underline text-primary">Retry</button>
-      </div>
-    );
-  }
-
   // Version Pass Rate Chart Data (V1 -> V2 -> V3 success)
   const chartData = [
     { name: "V1", passRate: 72 },
     { name: "V2", passRate: 84 },
     { name: "V3", passRate: 91 }
   ];
-
-  // Failure cases mapped to version matrix
-  const [matrixData, setMatrixData] = useState<any[]>([]);
-
-  useEffect(() => {
-    // Generate dynamic matrix data from real failures instead of hardcoding
-    api.getFailedCalls().then((calls) => {
-      if (!Array.isArray(calls)) return;
-      const newMatrix = calls.slice(0, 5).map((c: any, i: number) => ({
-        id: c.id,
-        desc: c.issue,
-        v1: "FAIL",
-        v2: i % 2 === 0 ? "FAIL" : "PASS",
-        v3: "PASS",
-        current: i === 0 ? "Needs Review" : "PASS",
-        active: true
-      }));
-      setMatrixData(newMatrix);
-    }).catch(() => {
-      addToast("error", "Failed to load regression cases.");
-    });
-  }, []);
-
-  const handleRunAgainstLatest = (callId: string) => {
-    addToast("info", `Executing evaluation regression script for ${callId} against V3...`);
-    api.triggerReplaySimulation(callId)
-      .then(() => {
-        addToast("success", `Regression verified. ${callId} is protected under V3.`);
-      })
-      .catch((err) => {
-        addToast("error", err.message || "Failed to trigger replay.");
-      });
-  };
 
   return (
     <div className="flex flex-col gap-6 w-full animate-slide-in select-none">

@@ -17,5 +17,6 @@ class Config:
     GROQ_API_KEY = os.getenv("GROQ_API_KEY")
     TARGET_AGENT_URL = os.getenv("TARGET_AGENT_URL")
     TARGET_AGENT_MODEL = os.getenv("TARGET_AGENT_MODEL", "openai/gpt-oss-120b")
+    FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 
 config = Config()
