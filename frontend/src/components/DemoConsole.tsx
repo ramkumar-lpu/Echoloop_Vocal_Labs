@@ -19,8 +19,16 @@ export const DemoConsole: React.FC<DemoConsoleProps> = ({ isOpen, onClose }) => 
 
   if (!isOpen) return null;
 
-  const handleReset = () => {
-    addToast("warning", "Database reset is disabled in production.");
+  const handleReset = async () => {
+    try {
+      addToast("info", "Seeding database with demo data...");
+      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/health/seed`, { method: "POST" });
+      if (!res.ok) throw new Error("Failed to seed database");
+      addToast("success", "Demo data seeded. Refreshing...");
+      setTimeout(() => window.location.reload(), 1500);
+    } catch (err: any) {
+      addToast("error", err.message || "Failed to seed database.");
+    }
   };
 
   const handleRunFullLoop = async () => {

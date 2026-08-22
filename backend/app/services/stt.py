@@ -23,13 +23,8 @@ class GroqSTTService:
         if not os.path.exists(audio_path):
             raise STTError(f"Audio file not found: {audio_path}")
             
-        # Basic validation of WAV
+        # Removed RIFF validation to allow WebM and other formats from browser
         with open(audio_path, 'rb') as f:
-            header = f.read(4)
-            if header != b'RIFF':
-                raise STTError(f"File {audio_path} is not a valid WAV file (missing RIFF header).")
-            f.seek(0)
-            
             files = {
                 "file": (os.path.basename(audio_path), f, "audio/wav")
             }

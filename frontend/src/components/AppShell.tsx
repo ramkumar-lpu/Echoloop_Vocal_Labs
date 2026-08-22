@@ -62,19 +62,20 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     { label: "Test Suite", path: "/test-suite", icon: FlaskConical },
     { label: "Agents", path: "/agents", icon: Bot },
     { label: "Digital Twins", path: "/digital-twins", icon: Layers },
-    { label: "Review Queue", path: "/review-queue", icon: AlertTriangle }
+    { label: "Review Queue", path: "/review-queue", icon: AlertTriangle },
+    { label: "Voice Sandbox", path: "/voice-sandbox", icon: Bot }
   ];
 
   // Helper to check active route
   const isPathActive = (path: string) => {
     if (path === "/") {
-      return location.hash === "" || location.hash === "#/" || location.hash.startsWith("#/overview");
+      return location.pathname === "/";
     }
-    return location.hash.startsWith(`#${path}`);
+    return location.pathname.startsWith(path);
   };
 
   const getBreadcrumbs = () => {
-    const hash = location.hash.replace("#", "");
+    const hash = location.pathname;
     const parts = hash.split("/").filter(Boolean);
     if (parts.length === 0) return ["Overview"];
     

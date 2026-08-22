@@ -11,6 +11,8 @@ from app.api.agent_versions import router as agent_versions_router
 from app.api.digital_twins import router as digital_twins_router
 from app.api.pipeline_runs import router as pipeline_runs_router
 from app.api.review_queue import router as review_queue_router
+from app.api.seed import router as seed_router
+from app.api.voice import router as voice_router
 
 api_router = APIRouter()
 
@@ -24,5 +26,7 @@ api_router.include_router(agent_versions_router)
 api_router.include_router(digital_twins_router)
 api_router.include_router(pipeline_runs_router)
 api_router.include_router(review_queue_router)
+api_router.include_router(seed_router)
+api_router.include_router(voice_router)
 
 __all__ = ["api_router"]

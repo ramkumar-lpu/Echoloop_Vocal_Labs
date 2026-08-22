@@ -20,6 +20,7 @@ import { Agents } from "./pages/Agents";
 import { AgentDetail } from "./pages/AgentDetail";
 import { ReviewQueue } from "./pages/ReviewQueue";
 import { Settings } from "./pages/Settings";
+import { VoiceSandbox } from "./pages/VoiceSandbox";
 
 export default function App() {
   return (
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/agents" element={<Agents />} />
             <Route path="/agents/:id" element={<AgentDetail />} />
             <Route path="/review-queue" element={<ReviewQueue />} />
+            <Route path="/voice-sandbox" element={<VoiceSandbox />} />
             <Route path="/settings" element={<Settings />} />
             {/* Catch-all redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
