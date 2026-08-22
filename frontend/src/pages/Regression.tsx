@@ -65,6 +65,7 @@ export const Regression: React.FC = () => {
   useEffect(() => {
     // Generate dynamic matrix data from real failures instead of hardcoding
     api.getFailedCalls().then((calls) => {
+      if (!Array.isArray(calls)) return;
       const newMatrix = calls.slice(0, 5).map((c: any, i: number) => ({
         id: c.id,
         desc: c.issue,
@@ -75,6 +76,8 @@ export const Regression: React.FC = () => {
         active: true
       }));
       setMatrixData(newMatrix);
+    }).catch(() => {
+      addToast("error", "Failed to load regression cases.");
     });
   }, []);
 

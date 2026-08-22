@@ -1,6 +1,8 @@
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 
+import { ErrorBoundary } from "./components/ErrorBoundary";
+
 // Page imports
 import { Overview } from "./pages/Overview";
 import { FailedCalls } from "./pages/FailedCalls";
@@ -23,26 +25,28 @@ export default function App() {
   return (
     <HashRouter>
       <AppShell>
-        <Routes>
-          <Route path="/" element={<Overview />} />
-          <Route path="/failed-calls" element={<FailedCalls />} />
-          <Route path="/failed-calls/:id" element={<FailedCallDetail />} />
-          <Route path="/pipeline-runs" element={<PipelineRuns />} />
-          <Route path="/pipeline-runs/:id" element={<PipelineRunDetail />} />
-          <Route path="/digital-twins" element={<DigitalTwins />} />
-          <Route path="/digital-twins/:id" element={<DigitalTwinDetail />} />
-          <Route path="/replays/:id" element={<ReplayPage />} />
-          <Route path="/evaluations" element={<Evaluations />} />
-          <Route path="/evaluations/:id" element={<EvaluationDetail />} />
-          <Route path="/regression" element={<Regression />} />
-          <Route path="/test-suite" element={<TestSuite />} />
-          <Route path="/agents" element={<Agents />} />
-          <Route path="/agents/:id" element={<AgentDetail />} />
-          <Route path="/review-queue" element={<ReviewQueue />} />
-          <Route path="/settings" element={<Settings />} />
-          {/* Catch-all redirect */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Overview />} />
+            <Route path="/failed-calls" element={<FailedCalls />} />
+            <Route path="/failed-calls/:id" element={<FailedCallDetail />} />
+            <Route path="/pipeline-runs" element={<PipelineRuns />} />
+            <Route path="/pipeline-runs/:id" element={<PipelineRunDetail />} />
+            <Route path="/digital-twins" element={<DigitalTwins />} />
+            <Route path="/digital-twins/:id" element={<DigitalTwinDetail />} />
+            <Route path="/replays/:id" element={<ReplayPage />} />
+            <Route path="/evaluations" element={<Evaluations />} />
+            <Route path="/evaluations/:id" element={<EvaluationDetail />} />
+            <Route path="/regression" element={<Regression />} />
+            <Route path="/test-suite" element={<TestSuite />} />
+            <Route path="/agents" element={<Agents />} />
+            <Route path="/agents/:id" element={<AgentDetail />} />
+            <Route path="/review-queue" element={<ReviewQueue />} />
+            <Route path="/settings" element={<Settings />} />
+            {/* Catch-all redirect */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ErrorBoundary>
       </AppShell>
     </HashRouter>
   );

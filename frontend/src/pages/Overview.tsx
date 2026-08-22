@@ -56,7 +56,7 @@ export const Overview: React.FC = () => {
     fetchOverview();
   }, [isNetworkDown]); // Fetch on updates or simulated outages
 
-  if (loading && !data) {
+  if (loading || !data) {
     return (
       <div className="flex flex-col gap-6 w-full animate-pulse">
         <div className="h-10 w-48 bg-surface-elevated rounded"></div>
