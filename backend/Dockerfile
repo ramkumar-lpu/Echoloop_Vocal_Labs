@@ -16,4 +16,8 @@ COPY model/ ./model/
 # Change working directory so 'app.main:app' and 'app.workers.worker' can be run directly
 WORKDIR /app/backend
 
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Copy start script to run both FastAPI and Worker
+COPY backend/start.sh .
+RUN chmod +x start.sh
+
+CMD ["./start.sh"]
