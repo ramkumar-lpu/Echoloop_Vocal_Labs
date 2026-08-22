@@ -89,6 +89,46 @@ def trigger_test_run(payload: TestRunTriggerRequest, db: Session = Depends(get_d
     )
 
 
+from fastapi import Header
+import secrets
+import os
+from app.config import config
+
+@router.post("/tests/seed", status_code=status.HTTP_200_OK)
+def seed_baseline_tests(
+    x_seed_admin_token: str = Header(default=None),
+    db: Session = Depends(get_db)
+):
+    """Securely seed baseline tests from regression_tests.yaml."""
+    if not config.SEED_ADMIN_TOKEN:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Seeding is disabled on this environment."
+        )
+    if not x_seed_admin_token or not secrets.compare_digest(x_seed_admin_token, config.SEED_ADMIN_TOKEN):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or missing admin token."
+        )
+
+    import sys
+    # Add root backend dir to sys.path if not there
+    backend_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    if backend_dir not in sys.path:
+        sys.path.append(backend_dir)
+
+    try:
+        from load_regression_tests import load_tests
+        yaml_path = os.path.join(backend_dir, "config", "regression_tests.yaml")
+        result = load_tests(yaml_path, db)
+        return {"message": "Seeding successful", "data": result}
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to load tests: {str(e)}"
+        )
+
+
 @router.post("/mock_target")
 def mock_target_agent(payload: dict):
     """Mock target agent endpoint for E2E testing."""

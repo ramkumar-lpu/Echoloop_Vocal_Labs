@@ -218,10 +218,26 @@ export const api = {
     }));
   },
   
+  seedTestCases: async (token: string) => {
+    return await fetchReal("/tests/seed", {
+      method: "POST",
+      headers: {
+        "X-Seed-Admin-Token": token
+      }
+    });
+  },
+
   runTestSuite: async (id: string) => {
     return fetchReal("/tests/run", {
       method: "POST",
       body: JSON.stringify({ test_case_id: id })
+    });
+  },
+
+  triggerTestRun: async (testCaseId: string) => {
+    return fetchReal("/tests/run", {
+      method: "POST",
+      body: JSON.stringify({ test_case_id: testCaseId })
     });
   },
 

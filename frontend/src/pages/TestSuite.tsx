@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import type { TestCase } from "../types";
 import { api } from "../services/api";
 import { useStore } from "../store/useStore";
-import { Play, RefreshCw } from "lucide-react";
+import { Play, RefreshCw, Database } from "lucide-react";
 
 export const TestSuite: React.FC = () => {
   const { addToast } = useStore();
@@ -54,6 +54,22 @@ export const TestSuite: React.FC = () => {
     api.getTestCases().then(setTests);
   };
 
+  const handleSeed = async () => {
+    const token = window.prompt("Enter Seed Admin Token:");
+    if (!token) return;
+
+    setLoading(true);
+    try {
+      const res = await api.seedTestCases(token);
+      addToast("success", `Seeded successfully: Created ${res.data.created}, Updated ${res.data.updated}`);
+      api.getTestCases().then(setTests);
+    } catch (err: any) {
+      addToast("error", err.message || "Failed to seed tests.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const categories = ["All", "Policy", "Context Loss", "Tool Failure", "Recovery", "Escalation", "Payment", "Refund", "Authentication", "Voice", "Safety"];
   const [selectedCategory, setSelectedCategory] = useState("All");
 
@@ -74,14 +90,24 @@ export const TestSuite: React.FC = () => {
           <h2 className="text-xl font-bold text-text-primary tracking-tight">Regression Test Suite</h2>
           <p className="text-xs text-text-secondary">Execute assertion harnesses across agent prompts, instructions, and tools.</p>
         </div>
-        <button
-          onClick={handleRunAll}
-          disabled={running}
-          className="flex items-center gap-1.5 py-2 px-4 bg-primary text-text-primary text-xs font-semibold rounded hover:bg-primary/95 transition-colors shadow-lg shadow-primary/20 disabled:opacity-50"
-        >
-          <Play className="w-3.5 h-3.5 fill-current" />
-          Run All Tests
-        </button>
+        <div className="flex gap-2">
+          <button
+            onClick={handleSeed}
+            disabled={loading || running}
+            className="flex items-center gap-1.5 py-2 px-4 bg-surface-elevated border border-border text-text-primary text-xs font-semibold rounded hover:bg-border transition-colors disabled:opacity-50"
+          >
+            <Database className="w-3.5 h-3.5" />
+            Seed Baseline Tests
+          </button>
+          <button
+            onClick={handleRunAll}
+            disabled={running}
+            className="flex items-center gap-1.5 py-2 px-4 bg-primary text-text-primary text-xs font-semibold rounded hover:bg-primary/95 transition-colors shadow-lg shadow-primary/20 disabled:opacity-50"
+          >
+            <Play className="w-3.5 h-3.5 fill-current" />
+            Run All Tests
+          </button>
+        </div>
       </div>
 
       {/* Runner progress tracker banner */}
@@ -90,17 +116,17 @@ export const TestSuite: React.FC = () => {
           <div className="flex justify-between items-center text-xs">
             <span className="text-primary font-semibold flex items-center gap-2">
               <RefreshCw className="w-4 h-4 animate-spin" />
-              Running 20 Regression Test Cases...
+              Running {tests.length} Regression Test Cases...
             </span>
             <span className="font-mono text-text-primary font-bold">
-              Progress: {runProgress} / 20 ({Math.round((runProgress / 20) * 100)}%)
+              Progress: {runProgress} / {tests.length} ({Math.round((runProgress / (tests.length || 1)) * 100)}%)
             </span>
           </div>
 
           <div className="w-full h-2 bg-surface-elevated rounded-full overflow-hidden border border-border/30">
             <div
               className="h-full bg-primary rounded-full transition-all duration-300"
-              style={{ width: `${(runProgress / 20) * 100}%` }}
+              style={{ width: `${(runProgress / (tests.length || 1)) * 100}%` }}
             />
           </div>
 

@@ -22,7 +22,7 @@ def load_tests(yaml_path: str, db: Session):
     test_cases = config.get("test_cases", [])
     if not test_cases:
         print("No test cases found in the configuration.")
-        return
+        return {"created": 0, "updated": 0}
 
     print(f"Found {len(test_cases)} baseline test cases. Processing...")
 
@@ -74,6 +74,7 @@ def load_tests(yaml_path: str, db: Session):
 
     db.commit()
     print(f"Done! Created: {created}, Updated: {updated}.")
+    return {"created": created, "updated": updated}
 
 
 if __name__ == "__main__":
