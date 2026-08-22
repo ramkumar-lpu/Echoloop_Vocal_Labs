@@ -140,7 +140,10 @@ class TestEchoLoopBackend(unittest.TestCase):
     @patch("model.adapters.groq_provider.ChatOpenAI.ainvoke")
     def test_04_tests_and_evaluations_api(self, mock_ainvoke, mock_execute):
         """Test POST /tests, GET /tests, POST /tests/run, and GET /evaluations/{id} with status."""
-        mock_execute.return_value = "Mock target agent response"
+        mock_execute.return_value = {
+            "transcript": "Test input text",
+            "actual_response": "Mock target agent response"
+        }
         
         import json
         from unittest.mock import MagicMock

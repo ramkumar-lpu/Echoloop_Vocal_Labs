@@ -253,20 +253,23 @@ def process_test_run_job(
 
             # Attempt real test execution
             from app.config import config
-            executor = get_execution_adapter(target_url=config.TARGET_AGENT_URL, test_case=tc)
+            executor = get_execution_adapter(config_obj=config, test_case=tc)
             try:
                 # We need to await it, but since we are in a synchronous context (_perform_evaluation)
                 # we wrap it in asyncio.run
-                actual_response = asyncio.run(executor.execute_test_case(tc))
+                execution_result = asyncio.run(executor.execute_test_case(tc))
             except ConfigurationError as ce:
                 raise Exception(f"Configuration error: {ce}")
             except ExecutionError as ee:
                 raise Exception(f"Execution error: {ee}")
+                
+            actual_response = execution_result.get("actual_response", "")
+            user_input = execution_result.get("transcript", tc.name)
 
             eval_input = EvaluationInput(
                 call_id=str(tc.id),
                 agent_version="v1",
-                user_input=tc.name,
+                user_input=user_input,
                 expected_behavior=expected_behavior,
                 expected_result=json.dumps(tc.expected_result) if tc.expected_result else "{}",
                 actual_response=actual_response,
